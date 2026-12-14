@@ -1,31 +1,83 @@
-# vstack
+<p align="center">
+  <img src="assets/logo.svg" alt="vstack logo" width="96" height="96" />
+</p>
 
-Curated multi-agent engineering skills packaged as a single-source plugin for **Claude Code**, **OpenAI Codex**, **Cursor**, **Google Antigravity**, **Hermes Agent**, **Manus**, and **Devin**.
+<h1 align="center">vstack</h1>
 
-Every client consumes the same canonical `skills/` tree — platform-specific adapters are thin manifests at the repository root, with no duplicated skill instructions.
+<p align="center">
+  Curated multi-agent engineering skills distributed as a single-source plugin for
+  <strong>Claude Code</strong>, <strong>OpenAI Codex</strong>, <strong>Cursor</strong>,
+  <strong>Google Antigravity</strong>, <strong>Hermes Agent</strong>,
+  <strong>Manus</strong>, and <strong>Devin</strong>.
+</p>
+
+<p align="center">
+  <a href="https://github.com/souza-vinicius/vstack/actions/workflows/ci.yml">
+    <img src="https://github.com/souza-vinicius/vstack/actions/workflows/ci.yml/badge.svg" alt="CI" />
+  </a>
+  <a href="LICENSE">
+    <img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT License" />
+  </a>
+</p>
+
+---
+
+Every supported agent consumes the same canonical `skills/` directory. Platform-specific adapters live as thin manifests at the repository root — zero duplicated skill instructions, zero drift between clients.
+
+## Compatibility matrix
+
+| Client | Adapter / Manifest | Install method |
+| --- | --- | --- |
+| **Claude Code** | `.claude-plugin/plugin.json` + `.claude-plugin/marketplace.json` | Native plugin marketplace |
+| **OpenAI Codex** | `.codex-plugin/plugin.json` + `.agents/plugins/marketplace.json` | Native plugin marketplace |
+| **Cursor** | `.cursor-plugin/plugin.json` + `.cursor-plugin/marketplace.json` | Team marketplace or local plugin link |
+| **Google Antigravity** | `.antigravity-plugin/plugin.json` | `agy plugin install` |
+| **Hermes Agent** | `plugin.yaml` + `__init__.py` | `hermes plugins install` |
+| **Devin** | `.devin-plugin/plugin.json` | `devin plugins install` / Customize UI |
+| **Manus** | `skills/` + `scripts/install.py` | Web ZIP upload or `~/.manus/user-skills/` |
+| **Any Agent Skills client** | `skills/*/SKILL.md` | `npx skills add souza-vinicius/vstack` |
 
 ## Included skills
 
-| Skill | What it does |
-| --- | --- |
-| `dependabot-prs` | Triages open Dependabot PRs by risk, reviews changelogs against actual usage, batches healthy updates into one combined PR (`Closes #N` only for fully included PRs), merges only on explicit user authorization, and schedules resumption for release-age holds. |
-| `ci-makefile-parity` | Keeps CI providers (CircleCI, GitHub Actions, GitLab CI) as a thin wrapper over `Makefile` targets so local runs match CI flag-for-flag, with an audit script (`scripts/audit_ci_make.py`) and fallback workflow when CI runners/credits are unavailable. |
-| `git-pr-autopilot` | Drives the full GitHub Pull Request lifecycle: branch sync, local validation (pre-push gates, Git hooks, monorepo workspace discovery), read-only `prepare-pr`, push-guarded `ship`, non-blocking `check-once`, and bounded review thread resolution. |
-| `pr-review-triage` | Classifies automated/bot PR review comments (Kilo, CodeRabbit, Copilot, Greptile, etc.) into `RESOLVABLE` / `DEFENSIBLE` / `OVERRULE` before replying, requiring inline code evidence rather than hand-waving with `"intentional"`. Pairs directly with `git-pr-autopilot`. |
-| `macos-maintenance` | Read-only macOS RAM reconciliation (separating process footprint, file cache via `mincore`, compressor, and swap without double-counting), login/LaunchAgent auditing, and interactive app/Homebrew cleanup. |
+| Skill | Focus | Key capabilities | Requirements |
+| --- | --- | --- | --- |
+| [`dependabot-prs`](skills/dependabot-prs/SKILL.md) | Dependency maintenance | Inventories open Dependabot PRs by risk, checks changelogs against real code usage, combines healthy updates into one PR (`Closes #N` only for fully included PRs), merges only on explicit authorization, and schedules resumption for release-age holds. | `git`, `gh`, `python3 >= 3.9` |
+| [`ci-makefile-parity`](skills/ci-makefile-parity/SKILL.md) | CI & local parity | Keeps CI configs (CircleCI, GitHub Actions, GitLab CI) as thin wrappers over `Makefile` targets so local runs match CI flag-for-flag. Includes `scripts/audit_ci_make.py` and a fallback workflow when CI runners or credits are down. | `make`, `python3` (`uv` or `pyyaml`) |
+| [`git-pr-autopilot`](skills/git-pr-autopilot/SKILL.md) | GitHub PR lifecycle | Automates branch sync, local validation (pre-push gates, Git hooks, monorepo workspace discovery), read-only `prepare-pr`, push-guarded `ship`, non-blocking `check-once`, and bounded review thread resolution. | `git`, `gh`, `python3 >= 3.9` (macOS/Linux) |
+| [`pr-review-triage`](skills/pr-review-triage/SKILL.md) | Bot review triage | Classifies automated review comments (Kilo, CodeRabbit, Copilot, Greptile, etc.) into `RESOLVABLE` / `DEFENSIBLE` / `OVERRULE` before replying, requiring inline code evidence instead of closing threads with `"intentional"`. | `python3 >= 3.9` (`gh` optional) |
+| [`macos-maintenance`](skills/macos-maintenance/SKILL.md) | macOS diagnostics | Read-only RAM reconciliation (process footprint, file cache via `mincore`, compressor, and swap without double-counting), LaunchAgent/login-item auditing, and interactive unused app/Homebrew cleanup. | macOS, `ruby >= 2.7` |
 
-## Platform support & installation
+### How the skills work together
+
+1. **`ci-makefile-parity`** ensures every CI check has a single local `make` target so agents can reproduce and verify fixes locally.
+2. **`dependabot-prs`** triages and batches dependency bumps into a single validated PR instead of fighting lockfile conflicts across dozens of PRs.
+3. **`git-pr-autopilot`** drives local validation, PR creation (with explicit push guard), and non-blocking CI + comment polling (`check-once`).
+4. **`pr-review-triage`** plugs directly into `git-pr-autopilot`'s `check-once` JSON output to enforce evidence-backed classification before replying to bot review threads.
+5. **`macos-maintenance`** provides safe, read-only local host diagnostics when macOS RAM pressure, background services, or bloated apps slow down development.
+
+---
+
+## Installation
+
+### Prerequisites
+
+* **Git** and **GitHub CLI (`gh`)** authenticated via `gh auth login` (for GitHub/PR skills)
+* **Python ≥ 3.9** (macOS/Linux)
+* **Ruby ≥ 2.7** (only for `macos-maintenance`)
+* **uv** or **PyYAML** (only for `ci-makefile-parity`'s audit script)
+
+---
 
 ### Claude Code
 
-Uses `.claude-plugin/marketplace.json` and `.claude-plugin/plugin.json`:
+**Via CLI (recommended):**
 
 ```bash
 claude plugin marketplace add souza-vinicius/vstack
 claude plugin install vstack@vstack-marketplace
 ```
 
-Or inside a Claude Code session:
+**Inside a Claude Code session:**
 
 ```text
 /plugin marketplace add souza-vinicius/vstack
@@ -33,118 +85,227 @@ Or inside a Claude Code session:
 /reload-plugins
 ```
 
-Local development:
+**Update:**
+
+```text
+/plugin marketplace update vstack-marketplace
+```
+
+**Local checkout (development):**
 
 ```bash
+git clone https://github.com/souza-vinicius/vstack.git ~/code/vstack
 claude --plugin-dir ~/code/vstack
 ```
 
+---
+
 ### OpenAI Codex
 
-Uses `.agents/plugins/marketplace.json` and `.codex-plugin/plugin.json`:
+**Via CLI (recommended):**
 
 ```bash
 codex plugin marketplace add souza-vinicius/vstack
 codex plugin add vstack@vstack-marketplace
 ```
 
-Local development:
+Start a new Codex session so the skill list refreshes.
+
+**Update:**
 
 ```bash
+codex plugin marketplace upgrade vstack-marketplace
+codex plugin add vstack@vstack-marketplace
+```
+
+**Local checkout (development):**
+
+```bash
+git clone https://github.com/souza-vinicius/vstack.git ~/code/vstack
 codex plugin marketplace add ~/code/vstack
 ```
 
+---
+
 ### Cursor
 
-Uses `.cursor-plugin/marketplace.json` and `.cursor-plugin/plugin.json`:
+**Local plugin install (recommended for individual use):**
 
-* **Local plugin install**:
-  ```bash
-  python3 scripts/install.py --target cursor-plugin
-  ```
-  Then reload Cursor (`Developer: Reload Window`).
-* **Team / Enterprise Marketplace**: import `https://github.com/souza-vinicius/vstack` under **Plugins → Team Marketplaces**, then install `vstack`.
-* **Skills-only fallback**: `python3 scripts/install.py --target cursor`.
+```bash
+git clone https://github.com/souza-vinicius/vstack.git ~/code/vstack
+cd ~/code/vstack
+python3 scripts/install.py --target cursor-plugin
+```
+
+Then reload Cursor (**Command Palette → `Developer: Reload Window`**).
+
+**Team / Enterprise Marketplace:**
+
+1. Open the Cursor Dashboard → **Plugins → Team Marketplaces**.
+2. Import `https://github.com/souza-vinicius/vstack`.
+3. Install `vstack` from your team marketplace (or run `/add-plugin vstack`).
+
+**Skills-only fallback (`~/.cursor/skills/`):**
+
+```bash
+python3 scripts/install.py --target cursor
+```
+
+---
 
 ### Google Antigravity
 
-Uses `.antigravity-plugin/plugin.json`:
+**Direct install from GitHub:**
 
 ```bash
 agy plugin install https://github.com/souza-vinicius/vstack.git
 agy plugin list
 ```
 
-Local development:
+**Local checkout (development & strict validation):**
 
 ```bash
+git clone https://github.com/souza-vinicius/vstack.git ~/code/vstack
 agy plugin validate --strict ~/code/vstack
 agy plugin install ~/code/vstack
 ```
 
+*(Alternatively, link into `~/.gemini/config/plugins/vstack` with `python3 scripts/install.py --target antigravity-plugin`.)*
+
+---
+
 ### Hermes Agent
 
-Uses `plugin.yaml` + `__init__.py` (registers all 5 bundled skills as `vstack:<skill>`):
+`vstack` ships a native Hermes adapter (`plugin.yaml` + `__init__.py`) that registers every bundled skill under the `vstack:` namespace (`vstack:dependabot-prs`, `vstack:git-pr-autopilot`, etc.).
+
+**Install from GitHub (recommended):**
 
 ```bash
 hermes plugins install souza-vinicius/vstack
 hermes plugins enable vstack
 ```
 
-Local development:
+**Update:**
 
 ```bash
+hermes plugins update vstack
+```
+
+**Local checkout (development):**
+
+```bash
+git clone https://github.com/souza-vinicius/vstack.git ~/code/vstack
 hermes plugins doctor ~/code/vstack --ci
 hermes plugins validate ~/code/vstack
-python3 scripts/install.py --target hermes-plugin
+python3 ~/code/vstack/scripts/install.py --target hermes-plugin
+hermes plugins enable vstack
 ```
+
+---
 
 ### Devin
 
-Uses `.devin-plugin/plugin.json` (intentionally omits root `AGENTS.md` so repository authoring notes never leak into user sessions):
+Devin loads `.devin-plugin/plugin.json` directly across **Devin Cloud**, **Devin CLI**, and **Devin Desktop**. This repository intentionally omits a root `AGENTS.md` so repository-maintainer instructions are never injected into your own project sessions.
+
+**Via Devin CLI:**
 
 ```bash
 devin plugins install souza-vinicius/vstack
 ```
 
-Local development:
+**Via Devin Cloud UI:**
+
+1. Open **Customize → Plugins → Add plugin → From repository**.
+2. Enter `souza-vinicius/vstack` and choose your scope (Personal, Organization, or Enterprise).
+
+**Update:**
 
 ```bash
+devin plugins update vstack
+```
+
+**Local checkout (development):**
+
+```bash
+git clone https://github.com/souza-vinicius/vstack.git ~/code/vstack
 devin plugins install --local ~/code/vstack
 ```
 
-Devin Cloud users can also add `souza-vinicius/vstack` from **Customize → Plugins → Add plugin → From repository**.
+---
 
 ### Manus
 
-Manus loads Agent Skills via ZIP upload or `~/.manus/user-skills/`:
+Manus loads Agent Skills via **ZIP upload** in the web UI or from `~/.manus/user-skills/` locally.
 
-* **Manus Web UI (ZIP upload)**:
-  ```bash
-  make package-manus
-  ```
-  This creates clean ZIP bundles in `dist/` (`dist/vstack-manus-skills.zip` plus one ZIP per skill). Upload under **Settings → Skills → + Add → Upload**.
-* **Local Manus desktop/CLI**:
-  ```bash
-  python3 scripts/install.py --target manus
-  ```
+**Option A — Manus Web UI (ZIP upload):**
 
-### Universal (`npx skills`)
+```bash
+git clone https://github.com/souza-vinicius/vstack.git ~/code/vstack
+cd ~/code/vstack
+make package-manus
+```
 
-Any Agent Skills-compatible client can also install directly from GitHub:
+This generates clean, artifact-free ZIP archives inside `dist/`:
+* `dist/vstack-manus-skills.zip` (all 5 skills bundled)
+* One individual `.zip` per skill (`dist/dependabot-prs.zip`, `dist/ci-makefile-parity.zip`, etc.)
+
+Upload them in Manus under **Settings → Skills → + Add → Upload**.
+
+**Option B — Local Manus user skills (`~/.manus/user-skills/`):**
+
+```bash
+git clone https://github.com/souza-vinicius/vstack.git ~/code/vstack
+python3 ~/code/vstack/scripts/install.py --target manus
+```
+
+---
+
+### Universal install (`npx skills` / `~/.agents/skills`)
+
+For any other [Agent Skills](https://agentskills.io)-compatible client:
 
 ```bash
 npx skills add souza-vinicius/vstack
 ```
 
-## Development & validation
+Or link directly from a local clone into `~/.agents/skills/`:
 
 ```bash
-make check          # Runs scripts/validate.py + pytest + Ruby collector tests
-make package-manus  # Generates clean ZIP archives in dist/ for Manus upload
+python3 scripts/install.py --target agents
 ```
 
-Native CLI checks (when installed locally):
+---
+
+## Optional configuration (`.autopilot.json`)
+
+Repositories using `git-pr-autopilot` can place an optional `.autopilot.json` at the repo root to customize the default base branch, pre-push gates, monorepo workspaces, or toggle ADR enforcement (see [`skills/git-pr-autopilot/autopilot.example.json`](skills/git-pr-autopilot/autopilot.example.json)):
+
+```json
+{
+  "default_base": "main",
+  "pre_push_gates": "scripts/pre-push-gates.sh",
+  "adr_enforcement": false
+}
+```
+
+## Development & validation
+
+Run the full offline validation and test suite (same target executed by GitHub Actions CI):
+
+```bash
+make check
+```
+
+Available `Makefile` targets:
+
+| Target | Description |
+| --- | --- |
+| `make validate` | Validates all 9 manifests, version/description sync, `SKILL.md` frontmatter, relative Markdown links, executable permissions, path hygiene, and Hermes `register(ctx)`. |
+| `make test` | Runs all Python (`pytest`) and Ruby (`test_collectors.rb`) unit tests. |
+| `make package-manus` | Builds clean ZIP archives in `dist/` for Manus upload. |
+| `make check` | Runs `validate` + `test`. |
+
+When native CLIs are installed locally, you can also run:
 
 ```bash
 claude plugin validate --profile directory .
@@ -153,24 +314,26 @@ hermes plugins doctor . --ci
 hermes plugins validate .
 ```
 
-## Repository structure
+## Repository layout
 
 ```text
 vstack/
-├── .agents/plugins/marketplace.json   # Codex marketplace catalog
-├── .antigravity-plugin/plugin.json    # Google Antigravity manifest
-├── .claude-plugin/                    # Claude Code manifest + marketplace
-├── .codex-plugin/plugin.json          # Codex manifest
-├── .cursor-plugin/                    # Cursor manifest + marketplace
-├── .devin-plugin/plugin.json          # Devin manifest
-├── plugin.yaml & __init__.py          # Native Hermes plugin adapter
-├── assets/logo.svg                    # Shared plugin icon
+├── .agents/plugins/marketplace.json   # OpenAI Codex marketplace catalog
+├── .antigravity-plugin/plugin.json    # Google Antigravity plugin manifest
+├── .claude-plugin/                    # Claude Code plugin + marketplace manifests
+├── .codex-plugin/plugin.json          # OpenAI Codex plugin manifest
+├── .cursor-plugin/                    # Cursor plugin + marketplace manifests
+├── .devin-plugin/plugin.json          # Devin plugin manifest
+├── plugin.yaml & __init__.py          # Native Hermes Agent plugin adapter
+├── assets/logo.svg                    # Shared 1:1 plugin icon
 ├── skills/                            # Canonical SKILL.md directories (5 skills)
-├── scripts/                           # validate.py & install.py (incl. Manus ZIP)
-├── tests/                             # Unit tests (outside runtime skill trees)
-└── evals/                             # Behavioral eval suites (outside runtime skill trees)
+├── scripts/                           # validate.py & install.py (incl. Manus ZIP packager)
+├── tests/                             # Unit tests (kept outside runtime skill trees)
+├── evals/                             # Behavioral eval suites (kept outside runtime skill trees)
+├── Makefile                           # Local/CI parity entrypoints
+└── .github/workflows/ci.yml           # Thin GitHub Actions workflow calling `make check`
 ```
 
 ## License
 
-MIT
+[MIT](LICENSE)
