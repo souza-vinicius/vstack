@@ -1,0 +1,14 @@
+manifest_version: 2
+api_version: 1
+name: vstack
+version: "1.0.0"
+description: >-
+  Engineering workflow skills for GitHub PR autopilot, bot review triage,
+  Dependabot batching, CI-to-Makefile parity, and macOS maintenance.
+  Disclosure: bundles read-only/local helper scripts (Python/Ruby) invoked by the agent when a skill is used; no background hooks, servers, or credentials stored.
+author: Vinicius Pereira de Souza
+kind: standalone
+provides_tools: []
+provides_hooks: []
+requires_env: []
+capabilities: []

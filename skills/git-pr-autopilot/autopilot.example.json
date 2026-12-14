@@ -1,0 +1,36 @@
+{
+  "default_base": "main",
+  "pre_push_gates": "scripts/pre-push-gates.sh",
+  "workspaces": [
+    {
+      "path": "apps/api",
+      "type": "python",
+      "lint": "ruff check . && mypy src",
+      "test": "pytest"
+    },
+    {
+      "path": "apps/web",
+      "type": "node",
+      "lint": "npm run lint && npm run type-check",
+      "test": "npm run test"
+    },
+    {
+      "path": "services/payments",
+      "type": "go",
+      "lint": "golangci-lint run",
+      "test": "go test ./..."
+    },
+    {
+      "path": "services/analytics",
+      "type": "rust",
+      "lint": "cargo clippy -- -D warnings",
+      "test": "cargo test"
+    },
+    {
+      "path": "services/legacy",
+      "type": "ruby",
+      "lint": "rubocop",
+      "test": "rspec"
+    }
+  ]
+}

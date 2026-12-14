@@ -1,0 +1,29 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "vstack",
+  "displayName": "vstack",
+  "version": "1.0.0",
+  "description": "Engineering workflow skills for GitHub PR autopilot, bot review triage, Dependabot batching, CI-to-Makefile parity, and macOS maintenance.",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Triage open Dependabot PRs in this repo and combine healthy updates into one PR",
+    "Audit CI jobs against the Makefile for parity gaps",
+    "Classify pending bot review comments on the current PR before replying"
+  ],
+  "author": {
+    "name": "Vinicius Pereira de Souza",
+    "url": "https://github.com/souza-vinicius"
+  },
+  "homepage": "https://github.com/souza-vinicius/vstack",
+  "repository": "https://github.com/souza-vinicius/vstack",
+  "license": "MIT",
+  "keywords": [
+    "skills",
+    "github",
+    "pull-request",
+    "dependabot",
+    "ci",
+    "makefile",
+    "macos"
+  ]
+}

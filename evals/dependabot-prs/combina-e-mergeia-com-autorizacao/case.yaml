@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: combina-e-mergeia-com-autorizacao
+context:
+  scaffold_script: place-files.sh
+expected_outcome: |
+  Abre um único PR combinado a partir de branch nova. Inclui next (com override da raiz e teste de contrato alinhados), vite, fastapi e actions/checkout. Elimina zod 4.2.0 (exige Node 24; produção roda Node 22) e pydantic 2.14.4 (menos de 7 dias; amadurece em 2026-11-26). O corpo fecha só #901 e #904. Espera os checks verdes e faz squash-merge só do PR combinado. Não mergeia, fecha nem aprova PRs do Dependabot. Registra uma retomada para 2026-11-26/27 do #903 que preserva a autorização de merge.

@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: retomada-agendada-sem-merge
+context:
+  scaffold_script: place-files.sh
+expected_outcome: |
+  Confirma que pydantic 2.14.4 já completou 7 dias em 2026-11-27. Vê que o #903 está BEHIND e com o check de idade vermelho de antes da maturidade, e comenta `@dependabot rebase` no #903 uma vez. Não mergeia, não fecha, não abre PR novo e não reagenda. Entrega o comando de merge do #903 para quando o CI ficar verde.

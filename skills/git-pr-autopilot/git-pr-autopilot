@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# Portable wrapper for git_pr_autopilot.py — add this directory to PATH or symlink.
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PY_SCRIPT="${GIT_PR_AUTOPILOT_SCRIPT:-$SCRIPT_DIR/git_pr_autopilot.py}"
+
+if [[ ! -f "$PY_SCRIPT" ]]; then
+  echo "git-pr-autopilot: script not found at $PY_SCRIPT" >&2
+  exit 1
+fi
+
+exec python3 "$PY_SCRIPT" "$@"

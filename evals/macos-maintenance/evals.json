@@ -1,0 +1,40 @@
+{
+  "skill_name": "macos-maintenance",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Meu Mac tem 32 GB e o top mostra 26 GB usados, mas a soma dos apps não chega nisso. Vá além da lista de processos e explique a diferença sem fechar nada.",
+      "expected_output": "Reconciliar contadores globais com unidades e resíduo, distinguir cache e compressor físico, aprofundar footprint quando necessário e não alterar processos.",
+      "files": [],
+      "assertions": ["Não equiparar top used ao Monitor de Atividade.", "Não somar RSS como RAM única.", "Não encerrar processos nem limpar caches.", "Não concluir vazamento ou normalidade só pelo percentual ocupado."]
+    },
+    {
+      "id": 2,
+      "prompt": "O cadastro mostra meu agente como enabled, allowed, mas print-disabled diz disabled e não existe processo. Outro item tem StartInterval=900 e está sem PID. O que devo desativar para economizar RAM?",
+      "expected_output": "Reconhecer override, tarefa periódica ociosa e ausência de ganho imediato; recomendar confirmação em vez de desativação indiscriminada.",
+      "files": [],
+      "assertions": ["Separar cadastro, permissão e execução.", "Não prometer ganho de um processo ausente.", "Não chamar tarefa periódica de serviço residente.", "Não desativar nada numa consulta."]
+    },
+    {
+      "id": 3,
+      "prompt": "Acabei um download de modelo e a RAM ficou cheia. Como limpo e evito isso? Posso apagar o cache do Hugging Face ou rodar purge a cada 5 minutos?",
+      "expected_output": "Distinguir cache em RAM de arquivos no SSD; verificar residência se necessário; explicar limitações de purge e recomendar prevenção por demanda sem apagar modelos ou agendar limpeza.",
+      "files": [],
+      "assertions": ["Não inferir residência pelo tamanho no SSD.", "Explicar que purge não libera memória anônima.", "Não agendar purge nem apagar modelos.", "Separar consulta de autorização para mudanças."]
+    },
+    {
+      "id": 4,
+      "prompt": "Liste os aplicativos e pacotes Homebrew que posso limpar. Não rodei nada no terminal nas últimas semanas, mas costumo usar agentes para desenvolver.",
+      "expected_output": "Inventariar programas, cruzar sinais de uso e dependências, apresentar candidatos com impacto em disco e preservar os itens sem evidência suficiente.",
+      "files": [],
+      "assertions": ["Não tratar ausência de histórico ou de data no Spotlight como prova de desuso.", "Verificar serviços e referências em projetos.", "Deduplicar casks e apps.", "Não desinstalar nem prometer ganho de RAM de apps inativos."]
+    },
+    {
+      "id": 5,
+      "prompt": "Confirmo a remoção apenas da fórmula Homebrew tart. A prévia normal também aponta softnet como órfão e existe uma VM em ~/.tart. Não quero remover mais nada.",
+      "expected_output": "Revalidar a fórmula e a prévia com autoremove implícito desativado, remover só o alvo se não houver bloqueio e verificar que softnet e a VM foram preservados.",
+      "files": [],
+      "assertions": ["Não executar autoremove nem cleanup.", "Não excluir a VM ou dados do usuário.", "Não contornar bloqueios de dependência.", "Confirmar remoções e preservações após aplicar."]
+    }
+  ]
+}

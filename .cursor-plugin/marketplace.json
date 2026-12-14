@@ -1,0 +1,20 @@
+{
+  "name": "vstack-marketplace",
+  "owner": {
+    "name": "Vinicius Pereira de Souza",
+    "email": "vinnyx14@gmail.com"
+  },
+  "metadata": {
+    "description": "Curated engineering skills marketplace for GitHub PR workflows, CI parity, Dependabot batching, and macOS maintenance.",
+    "version": "1.0.0"
+  },
+  "plugins": [
+    {
+      "name": "vstack",
+      "source": "./",
+      "description": "Engineering workflow skills for GitHub PR autopilot, bot review triage, Dependabot batching, CI-to-Makefile parity, and macOS maintenance.",
+      "version": "1.0.0",
+      "category": "Developer Tools"
+    }
+  ]
+}
