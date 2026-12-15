@@ -2,8 +2,8 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "vstack",
   "displayName": "vstack",
-  "version": "1.0.0",
-  "description": "Engineering workflow skills for GitHub PR autopilot, bot review triage, Dependabot batching, CI-to-Makefile parity, and macOS maintenance.",
+  "version": "1.1.0",
+  "description": "Engineering workflow skills for GitHub PR autopilot, deep code review, bot review triage, Dependabot batching, CI-to-Makefile parity, and macOS maintenance.",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [
     "Triage open Dependabot PRs in this repo and combine healthy updates into one PR",

@@ -44,6 +44,7 @@ Every supported agent consumes the same canonical `skills/` directory. Platform-
 | [`dependabot-prs`](skills/dependabot-prs/SKILL.md) | Dependency maintenance | Inventories open Dependabot PRs by risk, checks changelogs against real code usage, combines healthy updates into one PR (`Closes #N` only for fully included PRs), merges only on explicit authorization, and schedules resumption for release-age holds. | `git`, `gh`, `python3 >= 3.9` |
 | [`ci-makefile-parity`](skills/ci-makefile-parity/SKILL.md) | CI & local parity | Keeps CI configs (CircleCI, GitHub Actions, GitLab CI) as thin wrappers over `Makefile` targets so local runs match CI flag-for-flag. Includes `scripts/audit_ci_make.py` and a fallback workflow when CI runners or credits are down. | `make`, `python3` (`uv` or `pyyaml`) |
 | [`git-pr-autopilot`](skills/git-pr-autopilot/SKILL.md) | GitHub PR lifecycle | Automates branch sync, local validation (pre-push gates, Git hooks, monorepo workspace discovery), read-only `prepare-pr`, push-guarded `ship`, non-blocking `check-once`, and bounded review thread resolution. | `git`, `gh`, `python3 >= 3.9` (macOS/Linux) |
+| [`deep-review`](skills/deep-review/SKILL.md) | Code review | Reviews local changes and GitHub PRs with history, consumers and optional React Native checks. Read-only unless `--write-tests` or `--post` is requested. | Git, Python 3.9+ for line mapping, `gh` for GitHub |
 | [`pr-review-triage`](skills/pr-review-triage/SKILL.md) | Bot review triage | Classifies automated review comments (Kilo, CodeRabbit, Copilot, Greptile, etc.) into `RESOLVABLE` / `DEFENSIBLE` / `OVERRULE` before replying, requiring inline code evidence instead of closing threads with `"intentional"`. | `python3 >= 3.9` (`gh` optional) |
 | [`macos-maintenance`](skills/macos-maintenance/SKILL.md) | macOS diagnostics | Read-only RAM reconciliation (process footprint, file cache via `mincore`, compressor, and swap without double-counting), LaunchAgent/login-item auditing, and interactive unused app/Homebrew cleanup. | macOS, `ruby >= 2.7` |
 
@@ -52,7 +53,8 @@ Every supported agent consumes the same canonical `skills/` directory. Platform-
 1. **`ci-makefile-parity`** ensures every CI check has a single local `make` target so agents can reproduce and verify fixes locally.
 2. **`dependabot-prs`** triages and batches dependency bumps into a single validated PR instead of fighting lockfile conflicts across dozens of PRs.
 3. **`git-pr-autopilot`** drives local validation, PR creation (with explicit push guard), and non-blocking CI + comment polling (`check-once`).
-4. **`pr-review-triage`** plugs directly into `git-pr-autopilot`'s `check-once` JSON output to enforce evidence-backed classification before replying to bot review threads.
+4. **`deep-review`** checks local changes before `git-pr-autopilot` opens a PR or reviews the PR itself.
+5. **`pr-review-triage`** plugs directly into `git-pr-autopilot`'s `check-once` JSON output to enforce evidence-backed classification before replying to bot review threads.
 5. **`macos-maintenance`** provides safe, read-only local host diagnostics when macOS RAM pressure, background services, or bloated apps slow down development.
 
 ---
@@ -246,7 +248,7 @@ make package-manus
 ```
 
 This generates clean, artifact-free ZIP archives inside `dist/`:
-* `dist/vstack-manus-skills.zip` (all 5 skills bundled)
+* `dist/vstack-manus-skills.zip` (all 6 skills bundled)
 * One individual `.zip` per skill (`dist/dependabot-prs.zip`, `dist/ci-makefile-parity.zip`, etc.)
 
 Upload them in Manus under **Settings → Skills → + Add → Upload**.
@@ -326,7 +328,7 @@ vstack/
 ├── .devin-plugin/plugin.json          # Devin plugin manifest
 ├── plugin.yaml & __init__.py          # Native Hermes Agent plugin adapter
 ├── assets/logo.svg                    # Shared 1:1 plugin icon
-├── skills/                            # Canonical SKILL.md directories (5 skills)
+├── skills/                            # Canonical SKILL.md directories (6 skills)
 ├── scripts/                           # validate.py & install.py (incl. Manus ZIP packager)
 ├── tests/                             # Unit tests (kept outside runtime skill trees)
 ├── evals/                             # Behavioral eval suites (kept outside runtime skill trees)
